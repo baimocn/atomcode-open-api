@@ -5,9 +5,7 @@ gateway - AtomCode API 网关通信
 包括模型列表获取、请求转发和流式响应处理。
 """
 
-import hashlib
 import json
-import os
 import ssl
 import time
 import urllib.request

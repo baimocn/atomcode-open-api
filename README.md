@@ -114,14 +114,22 @@ for chunk in stream:
 ## 命令行参数
 
 ```
-atomcode-open-api [-p PORT] [-H HOST] [-g GATEWAY] [-v]
+atomcode-open-api [-p PORT] [-H HOST] [-g GATEWAY ...] [-v]
 
 参数:
-  -p, --port PORT      监听端口 (default: 8899)
-  -H, --host HOST      监听地址 (default: 127.0.0.1)
-  -g, --gateway URL    网关地址 (default: https://api-ai.gitcode.com)
-  -v, --verbose        输出详细日志
-  --version            显示版本
+  -p, --port PORT          监听端口 (default: 8899)
+  -H, --host HOST          监听地址 (default: 127.0.0.1)
+  -g, --gateway URL ...    网关地址，可指定多个以启用多网关故障转移
+                           (default: https://api-ai.gitcode.com)
+  --health-interval SEC    多网关健康探测周期，秒 (default: 30.0)
+  --health-timeout SEC     单次健康探测超时，秒 (default: 10.0)
+  -v, --verbose            输出详细日志
+  --log-db PATH            请求日志 SQLite 路径
+                           (default: ~/.atomcode_open_api/request_logs.db)
+  --rate-limit N           每秒补充令牌数 (default: 10.0；<=0 时禁用速率限制)
+  --queue-size N           速率限制队列最大长度 (default: 50)
+  --queue-timeout SEC      队列中请求最长等待秒数 (default: 30.0)
+  --version                显示版本
 ```
 
 ## API 端点
@@ -131,6 +139,7 @@ atomcode-open-api [-p PORT] [-H HOST] [-g GATEWAY] [-v]
 | `GET` | `/v1/models` | 列出可用模型 |
 | `POST` | `/v1/chat/completions` | 聊天补全（支持流式） |
 | `GET` | `/health` | 健康检查和统计 |
+| `GET` | `/stats` | 持久化请求统计（支持 `?hours=N` 按小时过滤） |
 | `GET` | `/` | Web 状态页 |
 
 ## 工作原理
@@ -195,14 +204,19 @@ python -m pytest
 ```
 atomcode-open-api/
 ├── atomcode_open_api/
-│   ├── __init__.py     # 版本信息
-│   ├── auth.py         # OAuth 认证读取
-│   ├── signing.py      # 请求签名实现
-│   ├── gateway.py      # API 网关通信
-│   ├── models.py       # 模型名称映射
-│   ├── server.py       # HTTP 代理服务器
-│   └── cli.py          # 命令行入口
-├── pyproject.toml      # 项目配置
+│   ├── __init__.py       # 版本信息
+│   ├── __main__.py       # python -m atomcode_open_api 入口
+│   ├── auth.py           # OAuth 认证读取
+│   ├── signing.py        # 请求签名实现
+│   ├── gateway.py        # API 网关通信
+│   ├── health_checker.py # 多网关健康探测与故障转移
+│   ├── logger_db.py      # 请求日志 SQLite 存储
+│   ├── rate_limiter.py   # 令牌桶速率限制
+│   ├── models.py         # 模型名称映射
+│   ├── server.py         # HTTP 代理服务器
+│   └── cli.py            # 命令行入口
+├── tests/                # 单元测试
+├── pyproject.toml        # 项目配置
 ├── README.md           # 中文文档
 ├── README_EN.md        # English docs
 └── LICENSE             # MIT License
