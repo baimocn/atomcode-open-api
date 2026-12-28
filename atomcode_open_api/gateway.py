@@ -147,8 +147,9 @@ class Gateway:
                             yield line
                             # 上游发完 [DONE] 后往往不关闭连接，必须立刻结束转发，
                             # 否则 read() 会一直阻塞、客户端拿不到流结束信号
-                            # （表现为 Cline 一直显示 thinking）
-                            if b"[DONE]" in line:
+                            # （表现为 Cline 一直显示 thinking）。
+                            # 仅精确匹配 SSE 终止行，避免误截断正文含 "[DONE]" 的输出。
+                            if line.startswith(b"data:") and line[5:].strip() == b"[DONE]":
                                 done = True
                                 break
                 if not done and buffer.strip():

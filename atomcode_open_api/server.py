@@ -268,8 +268,8 @@ class ProxyHandler(http.server.BaseHTTPRequestHandler):
             error_message = str(e)[:500]
             error_data = json.dumps({"error": {"message": str(e)}})
             try:
-                self.wfile.write(f"data: {error_data}\n".encode())
-                self.wfile.write(b"data: [DONE]\n")
+                self.wfile.write(f"data: {error_data}\n\n".encode())
+                self.wfile.write(b"data: [DONE]\n\n")
                 self.wfile.flush()
             except Exception:
                 pass
